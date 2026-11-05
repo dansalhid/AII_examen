@@ -115,7 +115,7 @@ def almacenar_datos():
      lista=extraer_juegos()
      for j in lista:
          #añade cada estreno de la lista al índice
-         writer.add_document(titulo=str(j[0]), precio=float(j[1]), tematica=j[2], complejidad=str(j[3]), numero_jugadores=int(j[4]), detalles=str(j[5]))   
+         writer.add_document(titulo=str(j[0]), precio=float(j[1]), tematica=str(j[2]), complejidad=str(j[3]), numero_jugadores=(j[4]), detalles=str(j[5]))   
          i+=1
      writer.commit()
      messagebox.showinfo("Fin de indexado", "Se han indexado "+str(i)+ " juegos")          
