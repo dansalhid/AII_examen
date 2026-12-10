@@ -14,3 +14,7 @@ python manage.py migrate
 python manage.py showmigrations
 python manage.py sqlmigrate busqueda 0001
 python manage.py createsuperuser
+
+python manage.py shell
+from main.populateDB import populate
+populate()
