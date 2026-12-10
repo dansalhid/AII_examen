@@ -1,116 +1,159 @@
-from main.models import Usuario, Ocupacion, Puntuacion, Pelicula, Categoria
-from datetime import datetime
+from main.models import Usuario, Artista, Etiqueta, UsuarioArtista, UsuarioEtiquetaArtista
+import os
 
 path = "data"
 
-def populate():
-    populateOccupations()
-    populateGenres()
-    u=populateUsers()
-    m=populateMovies()
-    populateRatings(u,m)  #USAMOS LOS DICCIONARIOS DE USUARIOS Y PELICULAS PARA ACELERAR LA CARGA EN PUNTUACIONES
 
-def populateOccupations():
-    print("Loading occupations...")
-    Ocupacion.objects.all().delete()
-    
-    lista=[]
-    fileobj=open(path+"\\u.occupation", "r")
-    for line in fileobj.readlines():
-        lista.append(Ocupacion(nombre=str(line.strip())))
-    fileobj.close()
-    Ocupacion.objects.bulk_create(lista)  # bulk_create hace la carga masiva para acelerar el proceso
-    
-    print("Occupations inserted: " + str(Ocupacion.objects.count()))
+def populate():
+    limpiarDatos()
+    populateArtists()
+    populateTags()
+    populateUsers()
+    populateUserArtists()
+    populateUserTaggedArtists()
+
+
+def limpiarDatos():
+    print("Deleting previous data...")
+
+    UsuarioArtista.objects.all().delete()
+    UsuarioEtiquetaArtista.objects.all().delete()
+
+    Usuario.objects.all().delete()
+    Artista.objects.all().delete()
+    Etiqueta.objects.all().delete()
+
+    print("Previous data deleted.")
     print("---------------------------------------------------------")
 
 
-def populateGenres():
-    print("Loading Movie Genres...")
-    Categoria.objects.all().delete()
-    
-    lista=[]
-    fileobj=open(path+"\\u.genre", "r")
+def populateArtists():
+    print("Loading artists...")
+
+    lista = []
+
+    fileobj = open(os.path.join(path, "artists.dat"), "r", encoding="utf-8-sig")
+    next(fileobj)
+
     for line in fileobj.readlines():
-        rip = str(line.strip()).split('|')
+        rip = line.strip().split('\t')
+        if len(rip) != 4:
+            continue
+
+        artista = Artista(idArtista=int(rip[0]), nombre=rip[1], url=rip[2], pictureUrl=rip[3])
+        lista.append(artista)
+    fileobj.close()
+    Artista.objects.bulk_create(lista)
+
+    print("Artists inserted: " + str(Artista.objects.count()))
+    print("---------------------------------------------------------")
+
+
+def populateTags():
+    print("Loading tags...")
+
+    lista = []
+
+    fileobj = open(os.path.join(path, "tags.dat"), "r", encoding="utf-8-sig")
+    next(fileobj)
+    for line in fileobj.readlines():
+        rip = line.strip().split('\t')
         if len(rip) != 2:
             continue
-        lista.append(Categoria(idCategoria=rip[1], nombre=rip[0]))
+
+        etiqueta = Etiqueta(idTag=int(rip[0]), tagValue=rip[1])
+        lista.append(etiqueta)
+
     fileobj.close()
-    Categoria.objects.bulk_create(lista)
-    
-    print("Genres inserted: " + str(Categoria.objects.count()))
+    Etiqueta.objects.bulk_create(lista)
+
+    print("Tags inserted: " + str(Etiqueta.objects.count()))
     print("---------------------------------------------------------")
 
 
 def populateUsers():
     print("Loading users...")
-    Usuario.objects.all().delete()
-    
-    lista=[]
-    dict={} # diccionario de los usuarios {idusuario:objeto_usuario}
-    fileobj=open(path+"\\u.user", "r")
+
+    usuarios = set()
+
+    fileobj = open(os.path.join(path, "user_artists.dat"), "r", encoding="utf-8-sig")
+    next(fileobj)
+
     for line in fileobj.readlines():
-        rip = str(line.strip()).split('|')
-        if len(rip) != 5:
+        rip = line.strip().split('\t')
+        if len(rip) != 3:
             continue
-        u=Usuario(idUsuario=rip[0], edad=rip[1], sexo=rip[2], ocupacion=Ocupacion.objects.get(nombre=rip[3]), codigoPostal=rip[4])
-        lista.append(u)
-        dict[rip[0]]=u
+        usuarios.add(int(rip[0]))
+
     fileobj.close()
+
+    fileobj = open(os.path.join(path, "user_taggedartists.dat"), "r", encoding="utf-8-sig")
+    next(fileobj)
+
+    for line in fileobj.readlines():
+        rip = line.strip().split('\t')
+        if len(rip) != 6:
+            continue
+        usuarios.add(int(rip[0]))
+
+    fileobj.close()
+
+    lista = []
+
+    for idUsuario in usuarios:
+        lista.append(Usuario(idUsuario=idUsuario))
+
     Usuario.objects.bulk_create(lista)
-    
+
     print("Users inserted: " + str(Usuario.objects.count()))
     print("---------------------------------------------------------")
-    return(dict)
 
-def populateMovies():
-    print("Loading movies...")
-    Pelicula.objects.all().delete()
-    
-    lista_peliculas =[]  # lista de peliculas
-    dict_categorias={}  #  diccionario de categorias de cada pelicula (idPelicula y lista de categorias)
-    fileobj=open(path+"\\u.item", "r")
+
+def populateUserArtists():
+    print("Loading user artists...")
+
+    lista = []
+
+    fileobj = open(os.path.join(path, "user_artists.dat"), "r", encoding="utf-8-sig")
+    next(fileobj)
+
     for line in fileobj.readlines():
-        rip = line.strip().split('|')
-        
-        date = None if len(rip[2]) == 0 else datetime.strptime(rip[2], '%d-%b-%Y')
-        lista_peliculas.append(Pelicula(idPelicula=rip[0], titulo=rip[1], fechaEstreno=date, imdbUrl=rip[4]))
-        
-        lista_aux=[]
-        for i in range(5, len(rip)):
-            if rip [i] == '1':
-                lista_aux.append(Categoria.objects.get(pk = (i-5)))
-        dict_categorias[rip[0]]=lista_aux
-    fileobj.close()    
-    Pelicula.objects.bulk_create(lista_peliculas)
+        rip = line.strip().split('\t')
 
-    dict={} # diccionario de las películas {idpelicula:objeto_pelicula}
-    for pelicula in Pelicula.objects.all():
-        #aquí se añaden las categorias a cada película
-        pelicula.categorias.set(dict_categorias[pelicula.idPelicula])
-        dict[pelicula.idPelicula]=pelicula
-    
-    print("Movies inserted: " + str(Pelicula.objects.count()))
-    print("---------------------------------------------------------")
-    return(dict)
+        if len(rip) != 3:
+            continue
 
-def populateRatings(u,m):
-    # usamos los diccionarios de usuarios y películas para acelerar la creación de las puntuaciones
-    # evitando tener que acceder a las tablas de Usuario y Pelicula
-    print("Loading ratings...")
-    Puntuacion.objects.all().delete()
+        relacion = UsuarioArtista(usuario_id=int(rip[0]), artista_id=int(rip[1]),tiempoEscucha=int(rip[2]))
 
-    lista=[]
-    fileobj=open(path+"\\u.data", "r")
-    for line in fileobj.readlines():
-        rip = str(line.strip()).split('\t')
-        lista.append(Puntuacion(idUsuario=u[rip[0]], idPelicula=m[rip[1]], puntuacion=rip[2]))
+        lista.append(relacion)
+
     fileobj.close()
-    Puntuacion.objects.bulk_create(lista)
-    print("Ratings inserted: " + str(Puntuacion.objects.count()))
+
+    UsuarioArtista.objects.bulk_create(lista, batch_size=5000)
+
+    print("User artists inserted: " + str(UsuarioArtista.objects.count()))
     print("---------------------------------------------------------")
 
 
-    
+def populateUserTaggedArtists():
+    print("Loading user tagged artists...")
 
+    lista = []
+
+    fileobj = open(os.path.join(path, "user_taggedartists.dat"), "r", encoding="utf-8-sig")
+    next(fileobj)
+
+    for line in fileobj.readlines():
+        rip = line.strip().split('\t')
+        if len(rip) != 6:
+            continue
+
+        relacion = UsuarioEtiquetaArtista(usuario_id=int(rip[0]), artista_id=int(rip[1]), etiqueta_id=int(rip[2]), dia=int(rip[3]), mes=int(rip[4]), aÃ±o=int(rip[5]))
+
+        lista.append(relacion)
+
+    fileobj.close()
+    UsuarioEtiquetaArtista.objects.bulk_create(lista, batch_size=5000)
+
+    print("User tagged artists inserted: " + str(UsuarioEtiquetaArtista.objects.count()))
+    print("---------------------------------------------------------")
