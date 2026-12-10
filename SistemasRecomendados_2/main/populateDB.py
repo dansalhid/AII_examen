@@ -6,9 +6,9 @@ path = "data"
 
 def populate():
     limpiarDatos()
-    populateArtists()
-    populateTags()
     populateUsers()
+    populateTags()
+    populateArtists()
     populateUserArtists()
     populateUserTaggedArtists()
 
@@ -54,7 +54,7 @@ def populateTags():
 
     lista = []
 
-    fileobj = open(os.path.join(path, "tags.dat"), "r", encoding="utf-8-sig")
+    fileobj = open(os.path.join(path, "tags.dat"), "r", encoding="latin-1")
     next(fileobj)
     for line in fileobj.readlines():
         rip = line.strip().split('\t')
@@ -114,6 +114,9 @@ def populateUserArtists():
 
     lista = []
 
+    usuarios = set(Usuario.objects.values_list('idUsuario', flat=True))
+    artistas = set(Artista.objects.values_list('idArtista', flat=True))
+
     fileobj = open(os.path.join(path, "user_artists.dat"), "r", encoding="utf-8-sig")
     next(fileobj)
 
@@ -123,7 +126,17 @@ def populateUserArtists():
         if len(rip) != 3:
             continue
 
-        relacion = UsuarioArtista(usuario_id=int(rip[0]), artista_id=int(rip[1]),tiempoEscucha=int(rip[2]))
+        usuario_id = int(rip[0])
+        artista_id = int(rip[1])
+
+        if usuario_id not in usuarios or artista_id not in artistas:
+            continue
+
+        relacion = UsuarioArtista(
+            usuario_id=usuario_id,
+            artista_id=artista_id,
+            tiempoEscucha=int(rip[2])
+        )
 
         lista.append(relacion)
 
@@ -131,7 +144,7 @@ def populateUserArtists():
 
     UsuarioArtista.objects.bulk_create(lista, batch_size=5000)
 
-    print("User artists inserted: " + str(UsuarioArtista.objects.count()))
+    print("User artists inserted:", UsuarioArtista.objects.count())
     print("---------------------------------------------------------")
 
 
@@ -139,6 +152,9 @@ def populateUserTaggedArtists():
     print("Loading user tagged artists...")
 
     lista = []
+    usuarios = set(Usuario.objects.values_list('idUsuario', flat=True))
+    artistas = set(Artista.objects.values_list('idArtista', flat=True))
+    etiquetas = set(Etiqueta.objects.values_list('idTag', flat=True))
 
     fileobj = open(os.path.join(path, "user_taggedartists.dat"), "r", encoding="utf-8-sig")
     next(fileobj)
@@ -146,6 +162,15 @@ def populateUserTaggedArtists():
     for line in fileobj.readlines():
         rip = line.strip().split('\t')
         if len(rip) != 6:
+            continue
+        
+        usuario_id = int(rip[0])
+        artista_id = int(rip[1])
+        etiqueta_id = int(rip[2])
+
+        if (usuario_id not in usuarios or
+        artista_id not in artistas or
+        etiqueta_id not in etiquetas):
             continue
 
         relacion = UsuarioEtiquetaArtista(usuario_id=int(rip[0]), artista_id=int(rip[1]), etiqueta_id=int(rip[2]), dia=int(rip[3]), mes=int(rip[4]), año=int(rip[5]))

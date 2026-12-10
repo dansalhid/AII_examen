@@ -15,6 +15,16 @@ class Usuario(models.Model):
     class Meta:
         ordering = ('idUsuario',)
 
+class Etiqueta(models.Model):
+    idTag = models.IntegerField(primary_key=True)
+    tagValue = models.TextField(verbose_name='Etiqueta')
+
+    def __str__(self):
+        return self.tagValue
+
+    class Meta:
+        ordering = ('tagValue',)
+
 class Artista(models.Model):
     idArtista = models.IntegerField(primary_key=True)
     nombre = models.TextField(verbose_name='Nombre')
@@ -29,16 +39,6 @@ class Artista(models.Model):
 
     class Meta:
         ordering = ('nombre',)
-
-class Etiqueta(models.Model):
-    idTag = models.IntegerField(primary_key=True)
-    tagValue = models.TextField(verbose_name='Etiqueta')
-
-    def __str__(self):
-        return self.tagValue
-
-    class Meta:
-        ordering = ('tagValue',)
 
 
 class UsuarioArtista(models.Model):
