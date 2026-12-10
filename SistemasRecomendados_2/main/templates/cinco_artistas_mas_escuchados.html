@@ -1,0 +1,30 @@
+{% extends 'master.html' %}
+
+{% block titulo %} 10 etiquetas mas frecuentes {% endblock %}    
+
+{% block contenido %} 
+    	<form id="formulario" method="post" action=''>{% csrf_token %}
+    		<fieldset>
+    			<legend>B&uacute;squeda de Usuarios</legend>
+    			{{formulario}}
+    			<br><br>
+    			<input type='submit' value='Realizar B&uacute;squeda'/>
+    		</fieldset>
+    	</form>
+	    
+	    <hr>
+
+	    {% if artistas %}
+		    <h3> Etiquetas mas frecuentes de los usuarios:</h3>
+		    <dl>
+
+			{% for row in artistas %}
+			    <dt>{{row.idartista.nombre}}</dt>
+			    <dd>Etiqueta: {{row.idartista.etiqueta}}/10</dd>
+			{% endfor %}
+
+			</dl>
+
+		{% endif %}
+
+{% endblock %}

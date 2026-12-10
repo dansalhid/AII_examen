@@ -1,0 +1,31 @@
+{% extends 'master.html' %}
+
+{% block titulo %} Artistas similares {% endblock %}	    
+
+{% block contenido %} 
+
+    	<form id="formulario" method="post" action=''>{% csrf_token %}
+    		<fieldset>
+    			<legend>B&uacute;squeda de Artista</legend>
+    			{{formulario}}
+    			<BR><BR>
+
+    			<input type='submit' value='Realizar B&uacute;squeda'/>
+    		</fieldset>
+    	</form>
+	    
+	    <hr>
+
+	    {% if items %}
+		    <h4> Artistas m&aacute;s parecidos a {{artista.nombre}}:</h4>
+		    <dl class="uk-description-list-line">
+
+			{% for artista, similaridad in items %}
+			    <dd>Nombre: {{artista.nombre}}  Similaridad:{{similaridad | floatformat:"2"}}</dd>    
+			{% endfor %}
+
+			</dl>
+
+		{% endif %}
+
+{% endblock %}
