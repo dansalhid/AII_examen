@@ -16,7 +16,16 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from main import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('artistas_mas_escuchados/',views.artistas_mas_escuchados),
+    path('etiquetas_mas_frecuentes/',views.etiquetas_mas_frecuentes),
+    path('recomendar_artistas_usuarios/',views.recomendar_artistas_usuarios),
+    path('',views.index),
+    path('index.html/', views.index),
+    path('populate/', views.populate_database),
+    path('loadRS/', views.loadRS),
+    path('ingresar/', views.ingresar)   
 ]
