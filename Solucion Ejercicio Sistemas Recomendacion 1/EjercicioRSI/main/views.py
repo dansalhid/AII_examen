@@ -11,7 +11,6 @@ import shelve
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
-from gevent.libev.corecext import NONE
 
 # Funcion que carga en el diccionario Prefs todas las puntuaciones de usuarios a peliculas. Tambien carga el diccionario inverso
 # Serializa los resultados en dataRS.dat
