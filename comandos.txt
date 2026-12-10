@@ -1,0 +1,16 @@
+#Crear proyecto
+python -m django startproject practicaDJ
+cd practicaDJ
+python manage.py startapp main
+
+#Arrancar proyecto
+python manage.py runserver
+
+#Migraciones
+python manage.py makemigrations
+python manage.py migrate
+
+#No necesarios en el examen pero los ponia chatgpt
+python manage.py showmigrations
+python manage.py sqlmigrate busqueda 0001
+python manage.py createsuperuser
