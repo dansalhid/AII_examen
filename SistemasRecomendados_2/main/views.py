@@ -5,7 +5,7 @@ from django.http import HttpResponseRedirect
 from SistemasRecomendados_2.SistemasRecomendados_2 import settings
 from main.models import *
 from main.forms import UserForm, ArtistForm
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_list_or_404, render, get_object_or_404
 from collections import Counter
 from main.recommendation_contenidos import *
 from main.populateDB import populate_database
@@ -45,7 +45,7 @@ def etiquetas_mas_frecuentes(request):
         params = {'form': form, 'artist_tags': tags}
     else:
         params = {'form': ArtistForm()}
-    return render(request, 'etiquetasMasFrecuentes.html')
+    return render(request, 'etiquetasMasFrecuentes.html', params)
 
 def recomendar_artistas_usuarios(request):
     formulario = ArtistForm()
