@@ -59,7 +59,7 @@ def peliculas_por_generos(request):
     else:
         params = {'form': form}
 
-    return render(request, 'peliculas_por_genero.html', params)
+    return render(request, 'peliculas_por_generos.html', params)
 
 
 
