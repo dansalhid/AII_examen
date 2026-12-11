@@ -1,50 +1,73 @@
-from collections import Counter
-
+#encoding:utf-8
+from main.models import Pelicula, Puntuacion
+from main.forms import ConfirmacionForm, GeneroForm, PeliculaForm
 from django.shortcuts import render
-from main.recommendations import *
-from main.models import *
-from django.conf import settings
-from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth import login, authenticate, logout
-from django.contrib.auth.decorators import login_required
-from practicaDJ.main.forms import PeliculaForm, UserForm
-from django.db.models import Count
+from itertools import groupby
+import shelve
+from main.recommendations import load_similarities, most_rated_movies, recommend_users
+from main.populateDB import populate_database
 
-def index(request): 
-    return render(request,'index.html')
+
+def index(request):
+    return render(request, 'index.html')
+
 
 def populateDB(request):
-    populate_database() 
-    return render(request, 'populate.html')
+    form = ConfirmacionForm(request.POST if request.method == 'POST' else None)
+    if form.is_valid():
+        populate_database()
+        with shelve.open('dataRS.dat', flag='n'):
+            pass
+        params = {'form': form,
+                  'num_peliculas': Pelicula.objects.count(),
+                  'num_puntuaciones': Puntuacion.objects.count()}
+    else:
+        params = {'form': form}
+    return render(request, 'populate.html', params)
+
 
 def loadRS(request):
     load_similarities()
-    return render(request,'loadRS.html')
+    return render(request, 'loadRS.html')
 
-def peliculas_por_generos(request):
-    if request.method == 'POST':
-        form = PeliculaForm(request.POST)
-        if form.is_valid():
-            pelicula_id = form.cleaned_data['id']
-            generos = get_generos_by_pelicula(pelicula_id)
-            return render(request, 'peliculas_por_generos.html', {'pelicula': pelicula_id, 'genres': generos})
+
+def moviesByGenre(request):
+    form = GeneroForm(request.GET or None)
+    if form.is_valid():
+        genero = form.cleaned_data['genero']
+        peliculas = [p for p in Pelicula.objects.order_by('director', 'titulo')
+                     if genero in [g.strip() for g in p.generos.split(',')]]
+        grupos = [(director, list(items))
+                  for director, items in groupby(peliculas, key=lambda p: p.director)]
+        params = {'form': form, 'grupos': grupos, 'genero': genero}
     else:
-        form = PeliculaForm()
-    return render(request, 'peliculas_por_generos.html', {'form': form})
+        params = {'form': form}
+    return render(request, 'moviesByGenre.html', params)
 
-def get_generos_by_pelicula(pelicula_id):
+
+def mostRatedMovies(request):
     try:
-        pelicula = Pelicula.objects.get(id=pelicula_id)
-        generos = pelicula.generos.all()
-        return generos
-    except Pelicula.DoesNotExist:
-        return []
-    
-def peliculas_mas_puntuadas(request):
-    puntuaciones = [
-        elem.pelicula.titulo
-        for elem in Puntuacion.objects.all()
-    ]
-    peliculas = Counter(puntuaciones).most_common(2)
-    params = {'peliculas': peliculas}
-    return render(request, 'peliculasMasPuntuadas.html', params)
+        params = {'peliculas': most_rated_movies()}
+    except KeyError:
+        params = {'error': 'Primero debes cargar el sistema de recomendacion.'}
+    return render(request, 'mostRatedMovies.html', params)
+
+
+def recommendedUsers(request):
+    form = PeliculaForm(request.GET or None)
+    params = {'form': form}
+    if form.is_valid():
+        titulo = form.cleaned_data['titulo']
+        peliculas = Pelicula.objects.filter(titulo__iexact=titulo)
+        if not peliculas.exists():
+            params['error'] = 'No existe ninguna pelicula con ese titulo.'
+        elif peliculas.count() > 1:
+            params['error'] = 'Hay varias peliculas con ese titulo.'
+        else:
+            pelicula = peliculas.first()
+            params['pelicula'] = pelicula
+            try:
+                params['usuarios'] = recommend_users(pelicula.idPelicula)
+            except KeyError:
+                params['error'] = 'Primero debes cargar el sistema de recomendacion.'
+    return render(request, 'recommendedUsers.html', params)
