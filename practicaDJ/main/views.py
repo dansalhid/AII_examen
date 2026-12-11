@@ -1,3 +1,5 @@
+from collections import Counter
+
 from django.shortcuts import render
 from main.recommendations import *
 from main.models import *
@@ -6,6 +8,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
 from practicaDJ.main.forms import PeliculaForm, UserForm
+from django.db.models import Count
 
 def index(request): 
     return render(request,'index.html')
@@ -36,15 +39,12 @@ def get_generos_by_pelicula(pelicula_id):
         return generos
     except Pelicula.DoesNotExist:
         return []
-  
+    
 def peliculas_mas_puntuadas(request):
-    form = UserForm(request.GET, request.FILES)
-    if form.is_valid():
-        user = form.cleaned_data['id']
-        user_peliculas = Puntuacion.objects.filter(
-            usuario=user
-        ).order_by('-puntuacion')[:2]
-        params = {'form': form, 'user_peliculas': user_peliculas}
-    else:
-        params = {'form': UserForm()}
-    return render(request, 'peliculas_mas_puntuadas.html', params)
+    puntuaciones = [
+        elem.pelicula.titulo
+        for elem in Puntuacion.objects.all()
+    ]
+    peliculas = Counter(puntuaciones).most_common(2)
+    params = {'peliculas': peliculas}
+    return render(request, 'peliculasMasPuntuadas.html', params)
