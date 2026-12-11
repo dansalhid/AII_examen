@@ -1,20 +1,27 @@
-<!--d)	(1.75 puntos) PELÍCULAS MÁS PUNTUADAS. Muestre las dos películas que más puntuaciones han recibido (Título y número de puntuaciones). Para cada una que muestre también las películas que más se le parecen (Título y coeficiente de similaridad).-->
 {% extends 'master.html' %}
 
 {% block title %}
-Peliculas más puntuadas
+Películas más puntuadas
 {% endblock %}
 
 {% block content %}
 
-<form method="get" action="">
-	{{form.as_p}}
-	<input type="Submit" value="Buscar"/>
-</form>
+{% for pelicula, count, similares in resultados %}
 
-<ul>
-    {% for pelicula, count in peliculas %}
-        <li><b>{{ pelicula }}:</b> {{count}}</li>
-    {% endfor %}
+    <h2>{{ pelicula.titulo }}</h2>
+
+    <p>Número de puntuaciones: {{ count }}</p>
+
+    <h3>Películas similares:</h3>
+
+    <ul>
+        {% for p, sim in similares %}
+            <li>
+                {{ p.titulo }} - {{ sim|floatformat:3 }}
+            </li>
+        {% endfor %}
+    </ul>
+
+{% endfor %}
 
 {% endblock %}

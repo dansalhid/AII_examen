@@ -1,11 +1,13 @@
 #encoding:utf-8
 from main.models import Pelicula, Puntuacion
-from main.forms import ConfirmacionForm, GeneroForm, PeliculaForm
+from main.forms import GeneroForm, PeliculaForm
 from django.shortcuts import render
 from itertools import groupby
 import shelve
 from main.recommendations import load_similarities, most_rated_movies, recommend_users
 from main.populateDB import populate
+from django.db.models import Count
+from main.forms import UserForm
 
 
 def index(request):
@@ -13,17 +15,8 @@ def index(request):
 
 
 def populateDB(request):
-    form = ConfirmacionForm(request.POST if request.method == 'POST' else None)
-    if form.is_valid():
-        populate()
-        with shelve.open('dataRS.dat', flag='n'):
-            pass
-        params = {'form': form,
-                  'num_peliculas': Pelicula.objects.count(),
-                  'num_puntuaciones': Puntuacion.objects.count()}
-    else:
-        params = {'form': form}
-    return render(request, 'populate.html', params)
+    populate()
+    return render(request, 'populate.html')
 
 
 def loadRS(request):
@@ -44,14 +37,22 @@ def peliculas_por_generos(request):
         params = {'form': form}
     return render(request, 'peliculas_por_generos.html', params)
 
-
 def peliculas_mas_puntuadas(request):
-    try:
-        params = {'peliculas': most_rated_movies()}
-    except KeyError:
-        params = {'error': 'Primero debes cargar el sistema de recomendacion.'}
+    peliculas = Pelicula.objects.annotate(count=Count('puntuaciones_usuario')).order_by('-count')[:2]
+    resultados = []
+    with shelve.open('dataRS.dat', flag='r') as shelf:
+        ItemsPrefs = shelf['ItemsPrefs']
+        for pelicula in peliculas:
+            similares = ItemsPrefs.get(pelicula.idPelicula, {})
+            similares = sorted(similares.items(), key=lambda x: x[1], reverse=True)[:5]
+            peliculas_similares = []
+            for id, sim in similares:
+                otra = Pelicula.objects.filter(idPelicula=id).first()
+                if otra:
+                    peliculas_similares.append((otra, sim))
+            resultados.append(( pelicula, pelicula.count, peliculas_similares))
+    params = {'resultados': resultados}
     return render(request, 'peliculas_mas_puntuadas.html', params)
-
 
 def recomendarUsuario(request):
     form = PeliculaForm(request.GET or None)

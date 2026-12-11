@@ -12,8 +12,9 @@ Recomendación de usuarios
 </form>
 
 <ul>
-    {% for user, score in users %}
-        <li><b>{{ user }}:</b> {{ score | floatformat:"2" }}%</p></li>
+    {% for user in users %}
+        <li><b>{{ user }}:</b> {{pelicula}}</li>   
     {% endfor %}
+</ul>
 
 {% endblock %}

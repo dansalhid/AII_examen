@@ -7,11 +7,6 @@ class PeliculaForm(forms.Form):
 class UserForm(forms.Form):
     id = forms.CharField(label='User ID')
 
-class ConfirmacionForm(forms.Form):
-    confirmar = forms.BooleanField(
-        label='Confirmar carga de la base de datos'
-    )
-
 class GeneroForm(forms.Form):
     genero = forms.ChoiceField(label='Genero')
 
