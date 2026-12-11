@@ -18,12 +18,21 @@ def loadRS(request):
     load_similarities()
     return render(request,'loadRS.html')
 
-
-e)	(1.5 puntos) RECOMENDAR USUARIOS. Muestre un formulario para introducir una película (Título de la película), le recomiende dos usuarios que no la hayan puntuado (idUsuario y puntuación de la recomendación), usando un sistema de recomendación Basado en Usuarios. 
-def recomendar_usuarios(request):
+def peliculas_por_generos(request):
     if request.method == 'POST':
         form = PeliculaForm(request.POST)
         if form.is_valid():
             pelicula_id = form.cleaned_data['id']
-            users = recommend_users(pelicula_id)
-            return render(request, 'recomendar_usuarios.html', {'form': form, 'users': users})
+            generos = get_generos_by_pelicula(pelicula_id)
+            return render(request, 'peliculas_por_generos.html', {'pelicula': pelicula_id, 'genres': generos})
+    else:
+        form = PeliculaForm()
+    return render(request, 'peliculas_por_generos.html', {'form': form})
+
+def get_generos_by_pelicula(pelicula_id):
+    try:
+        pelicula = Pelicula.objects.get(id=pelicula_id)
+        generos = pelicula.generos.all()
+        return generos
+    except Pelicula.DoesNotExist:
+        return []
