@@ -5,7 +5,7 @@ from django.shortcuts import render
 from itertools import groupby
 import shelve
 from main.recommendations import load_similarities, most_rated_movies, recommend_users
-from main.populateDB import populate_database
+from main.populateDB import populate
 
 
 def index(request):
@@ -15,7 +15,7 @@ def index(request):
 def populateDB(request):
     form = ConfirmacionForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
-        populate_database()
+        populate()
         with shelve.open('dataRS.dat', flag='n'):
             pass
         params = {'form': form,
@@ -31,7 +31,7 @@ def loadRS(request):
     return render(request, 'loadRS.html')
 
 
-def moviesByGenre(request):
+def peliculas_por_generos(request):
     form = GeneroForm(request.GET or None)
     if form.is_valid():
         genero = form.cleaned_data['genero']
@@ -42,18 +42,18 @@ def moviesByGenre(request):
         params = {'form': form, 'grupos': grupos, 'genero': genero}
     else:
         params = {'form': form}
-    return render(request, 'moviesByGenre.html', params)
+    return render(request, 'peliculas_por_generos.html', params)
 
 
-def mostRatedMovies(request):
+def peliculas_mas_puntuadas(request):
     try:
         params = {'peliculas': most_rated_movies()}
     except KeyError:
         params = {'error': 'Primero debes cargar el sistema de recomendacion.'}
-    return render(request, 'mostRatedMovies.html', params)
+    return render(request, 'peliculas_mas_puntuadas.html', params)
 
 
-def recommendedUsers(request):
+def recomendarUsuario(request):
     form = PeliculaForm(request.GET or None)
     params = {'form': form}
     if form.is_valid():
@@ -70,4 +70,4 @@ def recommendedUsers(request):
                 params['usuarios'] = recommend_users(pelicula.idPelicula)
             except KeyError:
                 params['error'] = 'Primero debes cargar el sistema de recomendacion.'
-    return render(request, 'recommendedUsers.html', params)
+    return render(request, 'recomendar_usuario.html', params)
