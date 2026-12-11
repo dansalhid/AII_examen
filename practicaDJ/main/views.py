@@ -70,4 +70,4 @@ def recomendarUsuario(request):
                 params['usuarios'] = recommend_users(pelicula.idPelicula)
             except KeyError:
                 params['error'] = 'Primero debes cargar el sistema de recomendacion.'
-    return render(request, 'recomendar_usuario.html', params)
+    return render(request, 'recomendar_usuarios.html', params)
