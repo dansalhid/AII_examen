@@ -7,14 +7,36 @@ Recomendación de usuarios
 {% block content %}
 
 <form method="get" action="">
-	{{form.as_p}}
-	<input type="Submit" value="Buscar"/>
+    {{ form.as_p }}
+    <input type="submit" value="Buscar"/>
 </form>
 
-<ul>
-    {% for user in users %}
-        <li><b>{{ user }}:</b> {{pelicula}}</li>   
-    {% endfor %}
-</ul>
+{% if error %}
+    <p>{{ error }}</p>
+
+{% elif pelicula %}
+    <h3>Usuarios recomendados para {{ pelicula.titulo }}</h3>
+
+    {% if usuarios %}
+        <ul>
+            {% for user, score in usuarios %}
+                <li>
+                    <b>Usuario {{ user }}:</b>
+                    {{ score|floatformat:2 }} / 50
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if usuarios|length == 1 %}
+            <p>Solo se ha encontrado un usuario al que
+               recomendar esta película.</p>
+        {% endif %}
+
+    {% else %}
+        <p>No se han encontrado usuarios a los que
+           recomendar esta película.</p>
+    {% endif %}
+
+{% endif %}
 
 {% endblock %}

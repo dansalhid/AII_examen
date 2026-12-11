@@ -24,18 +24,36 @@ def loadRS(request):
     return render(request, 'loadRS.html')
 
 
+
 def peliculas_por_generos(request):
     form = GeneroForm(request.GET or None)
+
     if form.is_valid():
         genero = form.cleaned_data['genero']
-        peliculas = [p for p in Pelicula.objects.order_by('director', 'titulo')
-                     if genero in [g.strip() for g in p.generos.split(',')]]
-        grupos = [(director, list(items))
-                  for director, items in groupby(peliculas, key=lambda p: p.director)]
-        params = {'form': form, 'grupos': grupos, 'genero': genero}
+
+        peliculas = Pelicula.objects.filter(
+            generos=genero
+        ).order_by('director', 'titulo').prefetch_related('generos')
+
+        grupos = [
+            (director, list(items))
+            for director, items in groupby(
+                peliculas,
+                key=lambda p: p.director
+            )
+        ]
+
+        params = {
+            'form': form,
+            'grupos': grupos,
+            'genero': genero
+        }
+
     else:
         params = {'form': form}
-    return render(request, 'peliculas_por_generos.html', params)
+
+    return render(request, 'peliculas_por_genero.html', params)
+
 
 def peliculas_mas_puntuadas(request):
     peliculas = Pelicula.objects.annotate(count=Count('puntuaciones_usuario')).order_by('-count')[:2]
@@ -71,4 +89,4 @@ def recomendarUsuario(request):
                 params['usuarios'] = recommend_users(pelicula.idPelicula)
             except KeyError:
                 params['error'] = 'Primero debes cargar el sistema de recomendacion.'
-    return render(request, 'recomendar_usuario.html', params)
+    return render(request, 'recomendar_usuarios.html', params)

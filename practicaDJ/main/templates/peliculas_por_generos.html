@@ -1,3 +1,4 @@
+
 {% extends 'master.html' %}
 
 {% block title %}
@@ -6,15 +7,39 @@ Películas por género
 
 {% block content %}
 
+<h2>Películas por género</h2>
+
 <form method="get" action="">
-	{{form.as_p}}
-	<input type="Submit" value="Buscar"/>
+    {{ form.as_p }}
+    <input type="submit" value="Buscar"/>
 </form>
 
-<ul>
-    {% for genre in genres %}
-        <li><b>{{ genre }}:</b> {{pelicula}}</li>   
+{% if genero %}
+
+    <h3>Género seleccionado: {{ genero.nombre }}</h3>
+
+    {% for director, peliculas in grupos %}
+
+        <h3>{{ director|default:"Director desconocido" }}</h3>
+
+        <ul>
+            {% for pelicula in peliculas %}
+                <li>
+                    <b>{{ pelicula.titulo }}</b>
+                    - IMDb: {{ pelicula.idIMDB }}
+                    - Géneros:
+
+                    {% for genero_pelicula in pelicula.generos.all %}
+                        {{ genero_pelicula.nombre }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </li>
+            {% endfor %}
+        </ul>
+
+    {% empty %}
+        <p>No hay películas para este género.</p>
     {% endfor %}
-</ul>
+
+{% endif %}
 
 {% endblock %}
