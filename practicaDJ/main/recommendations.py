@@ -60,13 +60,16 @@ def compute_similarities(prefs):
 # Carga todos los datos necesarios para los apartados d) y e).
 def load_similarities():
     Prefs = {}
+
     for user, item, rating in Puntuacion.objects.values_list(
-            'idUsuario', 'idPelicula', 'puntuacion'):
+            'usuario_id', 'pelicula_id', 'puntuacion'):
+
         Prefs.setdefault(user, {})
         Prefs[user][item] = float(rating)
 
     ItemsPrefs = transformPrefs(Prefs)
     SimUsers = compute_similarities(Prefs)
+
     with shelve.open('dataRS.dat', flag='n') as shelf:
         shelf['Prefs'] = Prefs
         shelf['ItemsPrefs'] = ItemsPrefs

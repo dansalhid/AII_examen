@@ -7,7 +7,7 @@ from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
-from practicaDJ.main.forms import PeliculaForm, UserForm
+from main.forms import PeliculaForm, UserForm
 from django.db.models import Count
 
 def index(request): 
