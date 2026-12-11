@@ -12,8 +12,8 @@ Películas por género
 </form>
 
 <ul>
-    {% for pelicula in genres %}
-        <li><b>{{ pelicula }}:</b> {{genre}}</li>   
+    {% for genre in genres %}
+        <li><b>{{ genre }}:</b> {{pelicula}}</li>   
     {% endfor %}
 </ul>
 
