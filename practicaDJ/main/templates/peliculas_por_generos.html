@@ -6,7 +6,6 @@ Películas por género
 {% endblock %}
 
 {% block content %}
-
 <h2>Películas por género</h2>
 
 <form method="get" action="">
@@ -15,20 +14,15 @@ Películas por género
 </form>
 
 {% if genero %}
-
     <h3>Género seleccionado: {{ genero.nombre }}</h3>
-
     {% for director, peliculas in grupos %}
-
         <h3>{{ director|default:"Director desconocido" }}</h3>
-
         <ul>
             {% for pelicula in peliculas %}
                 <li>
                     <b>{{ pelicula.titulo }}</b>
                     - IMDb: {{ pelicula.idIMDB }}
                     - Géneros:
-
                     {% for genero_pelicula in pelicula.generos.all %}
                         {{ genero_pelicula.nombre }}{% if not forloop.last %}, {% endif %}
                     {% endfor %}
@@ -39,7 +33,5 @@ Películas por género
     {% empty %}
         <p>No hay películas para este género.</p>
     {% endfor %}
-
 {% endif %}
-
 {% endblock %}

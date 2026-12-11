@@ -5,7 +5,6 @@ Recomendación de usuarios
 {% endblock %}
 
 {% block content %}
-
 <form method="get" action="">
     {{ form.as_p }}
     <input type="submit" value="Buscar"/>
@@ -16,7 +15,6 @@ Recomendación de usuarios
 
 {% elif pelicula %}
     <h3>Usuarios recomendados para {{ pelicula.titulo }}</h3>
-
     {% if usuarios %}
         <ul>
             {% for user, score in usuarios %}
@@ -26,17 +24,14 @@ Recomendación de usuarios
                 </li>
             {% endfor %}
         </ul>
-
         {% if usuarios|length == 1 %}
             <p>Solo se ha encontrado un usuario al que
                recomendar esta película.</p>
         {% endif %}
-
     {% else %}
         <p>No se han encontrado usuarios a los que
            recomendar esta película.</p>
     {% endif %}
-
 {% endif %}
 
 {% endblock %}

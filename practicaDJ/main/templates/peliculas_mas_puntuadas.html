@@ -1,27 +1,19 @@
 {% extends 'master.html' %}
-
-{% block title %}
-Películas más puntuadas
-{% endblock %}
-
+{% block title %}Películas más puntuadas{% endblock %}
 {% block content %}
-
-{% for pelicula, count, similares in resultados %}
-
-    <h2>{{ pelicula.titulo }}</h2>
-
+<h1>Películas más puntuadas</h1>
+{% for titulo, count, similares in resultados %}
+    <h2>{{ titulo }}</h2>
     <p>Número de puntuaciones: {{ count }}</p>
-
     <h3>Películas similares:</h3>
-
     <ul>
-        {% for p, sim in similares %}
+        {% for titulo_similar, sim in similares %}
             <li>
-                {{ p.titulo }} - {{ sim|floatformat:3 }}
+                {{ titulo_similar }} - {{ sim|floatformat:3 }}
             </li>
+        {% empty %}
+            <li>No hay películas similares.</li>
         {% endfor %}
     </ul>
-
 {% endfor %}
-
 {% endblock %}

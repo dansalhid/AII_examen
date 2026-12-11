@@ -27,50 +27,18 @@ def loadRS(request):
 
 def peliculas_por_generos(request):
     form = GeneroForm(request.GET or None)
-
     if form.is_valid():
         genero = form.cleaned_data['genero']
-
-        peliculas = Pelicula.objects.filter(
-            generos=genero
-        ).order_by('director', 'titulo').prefetch_related('generos')
-
-        grupos = [
-            (director, list(items))
-            for director, items in groupby(
-                peliculas,
-                key=lambda p: p.director
-            )
-        ]
-
-        params = {
-            'form': form,
-            'grupos': grupos,
-            'genero': genero
-        }
-
+        peliculas = Pelicula.objects.filter(generos=genero).order_by('director', 'titulo').prefetch_related('generos')
+        grupos = [(director, list(items))for director, items in groupby(peliculas,key=lambda p: p.director)]
+        params = {'form': form, 'grupos': grupos, 'genero': genero }
     else:
         params = {'form': form}
-
     return render(request, 'peliculas_por_generos.html', params)
 
-
 def peliculas_mas_puntuadas(request):
-    peliculas = Pelicula.objects.annotate(count=Count('puntuaciones_usuario')).order_by('-count')[:2]
-    resultados = []
-    with shelve.open('dataRS.dat', flag='r') as shelf:
-        ItemsPrefs = shelf['ItemsPrefs']
-        for pelicula in peliculas:
-            similares = ItemsPrefs.get(pelicula.idPelicula, {})
-            similares = sorted(similares.items(), key=lambda x: x[1], reverse=True)[:5]
-            peliculas_similares = []
-            for id, sim in similares:
-                otra = Pelicula.objects.filter(idPelicula=id).first()
-                if otra:
-                    peliculas_similares.append((otra, sim))
-            resultados.append(( pelicula, pelicula.count, peliculas_similares))
-    params = {'resultados': resultados}
-    return render(request, 'peliculas_mas_puntuadas.html', params)
+    resultados = most_rated_movies()
+    return render(request, 'peliculas_mas_puntuadas.html', {'resultados': resultados})
 
 def recomendarUsuario(request):
     form = PeliculaForm(request.GET or None)
