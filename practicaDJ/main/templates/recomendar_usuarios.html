@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Recomendación de usuarios
+{% endblock %}
+
+{% block content %}
+
+<form method="get" action="">
+	{{form.as_p}}
+	<input type="Submit" value="Buscar"/>
+</form>
+
+<ul>
+    {% for user, score in users %}
+        <li><b>{{ user }}:</b> {{ score | floatformat:"2" }}%</p></li>
+    {% endfor %}
+
+{% endblock %}

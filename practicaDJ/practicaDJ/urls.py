@@ -23,4 +23,7 @@ urlpatterns = [
     path('populate/', views.populateDB),
     path('loadRS/', views.loadRS),
     path('admin/', admin.site.urls),
+    path('peliculasGeneros/', views.peliculasGeneros),
+    path('peliculasMasPuntuadas/', views.peliculasMasPuntuadas),
+    path('recomendarUsuario/', views.recomendarUsuario),
 ]

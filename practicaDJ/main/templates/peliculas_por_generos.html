@@ -1,0 +1,20 @@
+{% extends 'master.html' %}
+
+{% block title %}
+Películas por género
+{% endblock %}
+
+{% block content %}
+
+<form method="get" action="">
+	{{form.as_p}}
+	<input type="Submit" value="Buscar"/>
+</form>
+
+<ul>
+    {% for pelicula in genres %}
+        <li><b>{{ pelicula }}:</b> {{genre}}</li>   
+    {% endfor %}
+</ul>
+
+{% endblock %}
